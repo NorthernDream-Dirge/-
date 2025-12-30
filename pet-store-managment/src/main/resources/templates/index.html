@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>宠物店管理系统 - 首页</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 20px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: #333; margin-top: 0; }
+        .card p { color: #666; font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .card a { color: #667eea; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <!-- 添加以下新功能导航 -->
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="dashboard">
+        <div class="card">
+            <h3>宠物管理</h3>
+            <p>管理宠物信息</p>
+            <a th:href="@{/pet/list}">进入管理</a>
+        </div>
+        <div class="card">
+            <h3>会员管理</h3>
+            <p>管理会员信息</p>
+            <a th:href="@{/member/list}">进入管理</a>
+        </div>
+        <div class="card">
+            <h3>订单管理</h3>
+            <p>管理订单信息</p>
+            <a th:href="@{/order/list}">进入管理</a>
+        </div>
+        <!-- 新增功能卡片 -->
+        <div class="card">
+            <h3>医疗服务</h3>
+            <p>医疗预约管理</p>
+            <a th:href="@{/medical/appointment/list}">进入管理</a>
+        </div>
+        <div class="card">
+            <h3>美容服务</h3>
+            <p>美容预约管理</p>
+            <a th:href="@{/grooming/appointment/list}">进入管理</a>
+        </div>
+        <div class="card">
+            <h3>宠物用品</h3>
+            <p>用品销售管理</p>
+            <a th:href="@{/supplies/list}">进入管理</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

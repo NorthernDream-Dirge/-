@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>宠物店管理系统 - 登录</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 400px; }
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-header h1 { color: #333; margin: 0; font-size: 28px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        .btn-login { width: 100%; padding: 12px; background: #667eea; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        .btn-login:hover { background: #764ba2; }
+        .error { color: #e74c3c; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <h1>宠物店管理系统</h1>
+    </div>
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label>用户名:</label>
+            <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>密码:</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn-login">登录</button>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+    </form>
+</div>
+</body>
+</html>

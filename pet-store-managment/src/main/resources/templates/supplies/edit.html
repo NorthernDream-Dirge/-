@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>编辑宠物用品</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .form-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        .btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; margin-right: 10px; }
+        .btn-cancel { background: #95a5a6; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <h2>编辑宠物用品</h2>
+        <form th:action="@{/supplies/edit}" method="post">
+            <input type="hidden" name="id" th:value="${supplies.id}">
+            <div class="form-group">
+                <label>用品名称:</label>
+                <input type="text" name="name" th:value="${supplies.name}" required>
+            </div>
+            <div class="form-group">
+                <label>分类:</label>
+                <select name="category" required>
+                    <option value="食品" th:selected="${supplies.category == '食品'}">食品</option>
+                    <option value="玩具" th:selected="${supplies.category == '玩具'}">玩具</option>
+                    <option value="护理用品" th:selected="${supplies.category == '护理用品'}">护理用品</option>
+                    <option value="用品" th:selected="${supplies.category == '用品'}">用品</option>
+                    <option value="药品" th:selected="${supplies.category == '药品'}">药品</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>品牌:</label>
+                <input type="text" name="brand" th:value="${supplies.brand}">
+            </div>
+            <div class="form-group">
+                <label>价格:</label>
+                <input type="number" name="price" th:value="${supplies.price}" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label>库存:</label>
+                <input type="number" name="stock" th:value="${supplies.stock}" required>
+            </div>
+            <div class="form-group">
+                <label>描述:</label>
+                <textarea name="description" th:text="${supplies.description}"></textarea>
+            </div>
+            <div class="form-group">
+                <label>图片URL:</label>
+                <input type="text" name="imageUrl" th:value="${supplies.imageUrl}" placeholder="请输入图片链接(可选)">
+            </div>
+            <button type="submit" class="btn">更新</button>
+            <a th:href="@{/supplies/list}" class="btn btn-cancel">取消</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

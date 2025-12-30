@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>新增用品订单</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .form-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        .form-group textarea { height: 80px; resize: vertical; }
+        .btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; margin-right: 10px; }
+        .btn-cancel { background: #95a5a6; }
+        .btn-add { background: #27ae60; }
+        .order-items { margin: 20px 0; }
+        .order-item { display: flex; gap: 10px; margin-bottom: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .order-item select, .order-item input { flex: 1; }
+        .order-item .subtotal { flex: 0 0 100px; display: flex; align-items: center; color: #e74c3c; font-weight: bold; }
+        .total-amount { text-align: right; font-size: 18px; font-weight: bold; color: #e74c3c; margin: 20px 0; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <h2>新增用品订单</h2>
+        <form th:action="@{/supplies/order/add}" method="post" id="orderForm">
+            <div class="form-group">
+                <label>会员:</label>
+                <select name="memberId" required id="memberSelect">
+                    <option value="">请选择会员</option>
+                    <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.name}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>配送地址:</label>
+                <input type="text" name="deliveryAddress" required id="deliveryAddress">
+            </div>
+
+            <div class="form-group">
+                <label>联系电话:</label>
+                <input type="text" name="contactPhone" required id="contactPhone">
+            </div>
+
+            <div class="form-group">
+                <label>备注:</label>
+                <textarea name="notes" placeholder="请输入订单备注..."></textarea>
+            </div>
+
+            <h3>订单商品</h3>
+            <div class="order-items" id="orderItems">
+                <div class="order-item">
+                    <select name="suppliesIds" required onchange="calculateSubtotal(this)">
+                        <option value="">选择商品</option>
+                        <option th:each="supply : ${supplies}" th:value="${supply.id}" th:data-price="${supply.price}" th:text="${supply.name + ' (¥' + supply.price + ', 库存:' + supply.stock + ')'}"></option>
+                    </select>
+                    <input type="number" name="quantities" min="1" value="1" required onchange="calculateSubtotal(this)" oninput="calculateSubtotal(this)">
+                    <div class="subtotal">¥0.00</div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-add" onclick="addOrderItem()">添加商品</button>
+
+            <div class="total-amount" id="totalAmount">
+                总金额: ¥0.00
+            </div>
+
+            <input type="hidden" name="totalAmount" id="hiddenTotalAmount" value="0">
+
+            <button type="submit" class="btn">提交订单</button>
+            <a th:href="@{/supplies/order/list}" class="btn btn-cancel">取消</a>
+        </form>
+    </div>
+</div>
+
+<script>
+    function addOrderItem() {
+        const orderItems = document.getElementById('orderItems');
+        const newItem = document.createElement('div');
+        newItem.className = 'order-item';
+        newItem.innerHTML = `
+                <select name="suppliesIds" required onchange="calculateSubtotal(this)">
+                    <option value="">选择商品</option>
+                    <option th:each="supply : ${supplies}" th:value="${supply.id}" th:data-price="${supply.price}" th:text="${supply.name + ' (¥' + supply.price + ', 库存:' + supply.stock + ')'}"></option>
+                </select>
+                <input type="number" name="quantities" min="1" value="1" required onchange="calculateSubtotal(this)" oninput="calculateSubtotal(this)">
+                <div class="subtotal">¥0.00</div>
+                <button type="button" class="btn btn-danger" onclick="removeOrderItem(this)" style="padding: 5px 10px;">删除</button>
+            `;
+        orderItems.appendChild(newItem);
+    }
+
+    function removeOrderItem(button) {
+        if (document.querySelectorAll('.order-item').length > 1) {
+            button.parentElement.remove();
+            calculateTotal();
+        } else {
+            alert('至少需要一件商品');
+        }
+    }
+
+    function calculateSubtotal(element) {
+        const item = element.closest('.order-item');
+        const select = item.querySelector('select');
+        const quantityInput = item.querySelector('input[type="number"]');
+        const subtotalElement = item.querySelector('.subtotal');
+
+        const selectedOption = select.options[select.selectedIndex];
+        const price = selectedOption ? parseFloat(selectedOption.getAttribute('th:data-price') || selectedOption.dataset.price || 0) : 0;
+        const quantity = parseInt(quantityInput.value) || 0;
+        const subtotal = price * quantity;
+
+        subtotalElement.textContent = '¥' + subtotal.toFixed(2);
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        let total = 0;
+        document.querySelectorAll('.order-item').forEach(item => {
+            const subtotalText = item.querySelector('.subtotal').textContent;
+            const subtotal = parseFloat(subtotalText.replace('¥', '')) || 0;
+            total += subtotal;
+        });
+
+        document.getElementById('totalAmount').textContent = '总金额: ¥' + total.toFixed(2);
+        document.getElementById('hiddenTotalAmount').value = total.toFixed(2);
+    }
+
+    // 初始化计算
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateTotal();
+    });
+</script>
+</body>
+</html>

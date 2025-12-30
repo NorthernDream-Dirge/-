@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>美容预约管理</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+        .action-bar { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+        .btn-edit { background: #27ae60; }
+        .btn-danger { background: #e74c3c; }
+        .status-pending { color: #e67e22; font-weight: bold; }
+        .status-confirmed { color: #3498db; font-weight: bold; }
+        .status-completed { color: #27ae60; font-weight: bold; }
+        .status-cancelled { color: #e74c3c; font-weight: bold; }
+        table { width: 100%; background: white; border-collapse: collapse; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: bold; color: #333; }
+        tr:hover { background: #f8f9fa; }
+        select { padding: 5px; border: 1px solid #ddd; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="action-bar">
+        <h2>美容预约列表</h2>
+        <a th:href="@{/grooming/appointment/add}" class="btn">新增预约</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>会员</th>
+            <th>宠物</th>
+            <th>预约时间</th>
+            <th>服务类型</th>
+            <th>特殊要求</th>
+            <th>总价</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="appointment : ${appointments}">
+            <td th:text="${appointment.id}"></td>
+            <td th:text="${appointment.memberName}"></td>
+            <td th:text="${appointment.petName + ' (' + appointment.petCategory + ')'}"></td>
+            <td th:text="${#temporals.format(appointment.appointmentDate, 'yyyy-MM-dd HH:mm')}"></td>
+            <td th:text="${appointment.serviceType}"></td>
+            <td>
+                <span th:if="${appointment.specialRequests}" th:text="${appointment.specialRequests}"></span>
+                <span th:unless="${appointment.specialRequests}" style="color: #999;">无</span>
+            </td>
+            <td th:text="${appointment.totalPrice != null ? '¥' + appointment.totalPrice : '待定'}"></td>
+            <td>
+                <span th:class="${'status-' + appointment.status.toLowerCase()}" th:text="${appointment.status}"></span>
+            </td>
+            <td>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <form th:action="@{/grooming/appointment/updateStatus}" method="post" style="display: inline;">
+                        <input type="hidden" name="id" th:value="${appointment.id}">
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="PENDING" th:selected="${appointment.status == 'PENDING'}">待处理</option>
+                            <option value="CONFIRMED" th:selected="${appointment.status == 'CONFIRMED'}">已确认</option>
+                            <option value="COMPLETED" th:selected="${appointment.status == 'COMPLETED'}">已完成</option>
+                            <option value="CANCELLED" th:selected="${appointment.status == 'CANCELLED'}">已取消</option>
+                        </select>
+                    </form>
+                    <a th:href="@{/grooming/appointment/edit/{id}(id=${appointment.id})}" class="btn btn-edit" style="padding: 5px 10px; text-align: center;">编辑</a>
+                    <a th:href="@{/grooming/appointment/delete/{id}(id=${appointment.id})}" class="btn btn-danger" style="padding: 5px 10px; text-align: center;" onclick="return confirm('确定删除吗？')">删除</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>新增美容预约</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .form-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; box-sizing: border-box; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        .btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; margin-right: 10px; }
+        .btn-cancel { background: #95a5a6; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="form-container">
+        <h2>新增美容预约</h2>
+        <form th:action="@{/grooming/appointment/add}" method="post">
+            <div class="form-group">
+                <label>会员:</label>
+                <select name="memberId" required>
+                    <option value="">请选择会员</option>
+                    <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.name}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>宠物:</label>
+                <select name="petId" required>
+                    <option value="">请选择宠物</option>
+                    <option th:each="pet : ${pets}" th:value="${pet.id}" th:text="${pet.name + ' (' + pet.category + ')'}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>预约时间:</label>
+                <input type="datetime-local" name="appointmentDate" required>
+            </div>
+            <div class="form-group">
+                <label>服务类型:</label>
+                <select name="serviceType" required>
+                    <option value="基础洗澡">基础洗澡</option>
+                    <option value="美容修剪">美容修剪</option>
+                    <option value="SPA护理">SPA护理</option>
+                    <option value="毛发染色">毛发染色</option>
+                    <option value="指甲修剪">指甲修剪</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>特殊要求:</label>
+                <textarea name="specialRequests" placeholder="请描述特殊要求..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>预计价格:</label>
+                <input type="number" name="totalPrice" step="0.01" placeholder="请输入预计价格">
+            </div>
+            <button type="submit" class="btn">提交预约</button>
+            <a th:href="@{/grooming/appointment/list}" class="btn btn-cancel">取消</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

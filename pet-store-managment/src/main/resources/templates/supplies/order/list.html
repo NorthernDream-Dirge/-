@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>用品订单管理</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; background: #f5f5f5; }
+        .header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; color: #333; }
+        .nav { background: #667eea; padding: 15px 0; }
+        .nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; font-size: 16px; padding: 10px 20px; border-radius: 5px; transition: background 0.3s; }
+        .nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+        .action-bar { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+        .btn-detail { background: #3498db; }
+        .btn-danger { background: #e74c3c; }
+        .status-pending { color: #e67e22; font-weight: bold; }
+        .status-paid { color: #3498db; font-weight: bold; }
+        .status-delivering { color: #9b59b6; font-weight: bold; }
+        .status-completed { color: #27ae60; font-weight: bold; }
+        .status-cancelled { color: #e74c3c; font-weight: bold; }
+        table { width: 100%; background: white; border-collapse: collapse; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: bold; color: #333; }
+        tr:hover { background: #f8f9fa; }
+        select { padding: 5px; border: 1px solid #ddd; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>宠物店管理系统</h1>
+    <div>
+        <span>欢迎，<span th:text="${session.admin.name}">管理员</span></span>
+        <a th:href="@{/logout}" style="margin-left: 20px; color: #667eea; text-decoration: none;">退出</a>
+    </div>
+</div>
+
+<div class="nav">
+    <ul>
+        <li><a th:href="@{/index}">首页</a></li>
+        <li><a th:href="@{/pet/list}">宠物管理</a></li>
+        <li><a th:href="@{/member/list}">会员管理</a></li>
+        <li><a th:href="@{/order/list}">订单管理</a></li>
+        <li><a th:href="@{/medical/appointment/list}">医疗服务</a></li>
+        <li><a th:href="@{/grooming/appointment/list}">美容服务</a></li>
+        <li><a th:href="@{/supplies/list}">宠物用品</a></li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="action-bar">
+        <h2>用品订单列表</h2>
+        <a th:href="@{/supplies/order/add}" class="btn">新增订单</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>订单ID</th>
+            <th>会员</th>
+            <th>总金额</th>
+            <th>配送地址</th>
+            <th>联系电话</th>
+            <th>状态</th>
+            <th>下单时间</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.id}"></td>
+            <td th:text="${order.memberName}"></td>
+            <td th:text="${'¥' + order.totalAmount}"></td>
+            <td th:text="${order.deliveryAddress}"></td>
+            <td th:text="${order.contactPhone}"></td>
+            <td>
+                <span th:class="${'status-' + order.status.toLowerCase()}" th:text="${order.status}"></span>
+            </td>
+            <td th:text="${#temporals.format(order.orderTime, 'yyyy-MM-dd HH:mm')}"></td>
+            <td>
+                <div style="display: flex; gap: 5px;">
+                    <a th:href="@{/supplies/order/detail/{id}(id=${order.id})}" class="btn btn-detail" style="padding: 5px 10px;">详情</a>
+                    <form th:action="@{/supplies/order/updateStatus}" method="post" style="display: inline;">
+                        <input type="hidden" name="id" th:value="${order.id}">
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="PENDING" th:selected="${order.status == 'PENDING'}">待处理</option>
+                            <option value="PAID" th:selected="${order.status == 'PAID'}">已支付</option>
+                            <option value="DELIVERING" th:selected="${order.status == 'DELIVERING'}">配送中</option>
+                            <option value="COMPLETED" th:selected="${order.status == 'COMPLETED'}">已完成</option>
+                            <option value="CANCELLED" th:selected="${order.status == 'CANCELLED'}">已取消</option>
+                        </select>
+                    </form>
+                    <a th:href="@{/supplies/order/delete/{id}(id=${order.id})}" class="btn btn-danger" style="padding: 5px 10px;" onclick="return confirm('确定删除吗？')">删除</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
